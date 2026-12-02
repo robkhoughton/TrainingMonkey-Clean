@@ -172,49 +172,50 @@ def send_verification_email(user_id, email, base_url=None):
             <meta charset="UTF-8">
             <meta name="viewport" content="width=device-width, initial-scale=1.0">
         </head>
-        <body style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif; line-height: 1.6; color: #1f2937; max-width: 600px; margin: 0 auto; padding: 20px; background-color: #f8fafc;">
-            <div style="background: linear-gradient(90deg, rgba(230, 240, 255, 0.92) 0%, rgba(125, 156, 184, 0.92) 50%, rgba(27, 46, 75, 0.92) 100%); border-radius: 12px; padding: 30px; margin: 20px 0;">
+        <body style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; line-height: 1.6; color: #1f2937; max-width: 600px; margin: 0 auto; padding: 20px; background-color: #f0fdf4;">
+            <!-- Solid colors only: Outlook drops CSS gradients, which left white text on white. -->
+            <div style="background-color: #f0fdf4; padding: 10px 0;">
                 <!-- Header -->
-                <div style="text-align: center; margin-bottom: 30px;">
-                    <img src="https://yourtrainingmonkey.com/static/images/YTM_Logo_byandfor_300.png" alt="Your Training Monkey Logo" style="max-width: 200px; height: auto; margin-bottom: 10px; display: block; margin-left: auto; margin-right: auto;">
-                    <h1 style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif; color: white; font-size: 24px; font-weight: 600; margin: 0; text-shadow: 1px 1px 2px rgba(0,0,0,0.1);">Verify Your Email Address</h1>
+                <div style="text-align: center; margin-bottom: 24px;">
+                    <img src="https://yourtrainingmonkey.com/static/images/YTM_Logo_byandfor_300.png" alt="Your Training Monkey" style="max-width: 200px; height: auto; margin: 0 auto 10px auto; display: block;">
+                    <h1 style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; color: #1f2937; font-size: 24px; font-weight: 700; margin: 0;">Verify Your Email Address</h1>
                 </div>
 
                 <!-- Content -->
-                <div style="background: white; border-radius: 12px; padding: 30px; margin: 20px 0; box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);">
-                    <p style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif; margin: 0 0 16px 0; color: #1f2937; font-size: 16px; line-height: 1.6;">
-                        Welcome to <span style="font-weight: 900; letter-spacing: 0.10em; text-transform: uppercase; font-variant: small-caps;"><span style="font-size: 1.35em; color: #15803D; font-variant: normal; font-weight: 900; text-shadow: 2px 2px 3px rgba(21,128,61,0.4);">Y</span>OUR <span style="font-size: 1.35em; color: #15803D; font-variant: normal; font-weight: 900; text-shadow: 2px 2px 3px rgba(21,128,61,0.4);">T</span>RAINING <span style="font-size: 1.35em; color: #15803D; font-variant: normal; font-weight: 900; text-shadow: 2px 2px 3px rgba(21,128,61,0.4);">M</span>ONKEY</span>!
+                <div style="background-color: #ffffff; border: 2px solid #6B8F7F; border-radius: 12px; padding: 30px; margin: 20px 0;">
+                    <p style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; margin: 0 0 16px 0; color: #1f2937; font-size: 16px; line-height: 1.6;">
+                        Welcome to <span style="color: #6B8F7F; font-weight: 700;">Y</span>our <span style="color: #6B8F7F; font-weight: 700;">T</span>raining <span style="color: #6B8F7F; font-weight: 700;">M</span>onkey!
                     </p>
 
-                    <p style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif; margin: 0 0 16px 0; color: #1f2937; font-size: 16px; line-height: 1.6;">
+                    <p style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; margin: 0 0 16px 0; color: #1f2937; font-size: 16px; line-height: 1.6;">
                         To complete your registration and start tracking your training, please verify your email address by clicking the button below:
                     </p>
 
                     <div style="text-align: center; margin: 25px 0;">
-                        <a href="{verification_link}" style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif; display: inline-block; background: linear-gradient(135deg, #667eea, #764ba2); color: white; padding: 15px 40px; text-decoration: none; border-radius: 12px; font-weight: 600; font-size: 16px; box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);">Verify My Email</a>
+                        <a href="{verification_link}" style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; display: inline-block; background-color: #FF5722; color: #ffffff; padding: 15px 40px; text-decoration: none; border-radius: 10px; font-weight: 700; font-size: 16px;">Verify My Email</a>
                     </div>
 
-                    <p style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif; margin: 25px 0 8px 0; font-size: 14px; color: #64748b; line-height: 1.6;">
+                    <p style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; margin: 25px 0 8px 0; font-size: 14px; color: #4b5563; line-height: 1.6;">
                         Or copy and paste this link into your browser:
                     </p>
-                    <p style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif; word-break: break-all; color: #667eea; font-size: 13px; background: #f8fafc; padding: 10px; border-radius: 6px; margin: 0 0 16px 0; line-height: 1.6;">
+                    <p style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; word-break: break-all; color: #4b5563; font-size: 13px; background-color: #f8fafc; padding: 10px; border-radius: 6px; margin: 0 0 16px 0; line-height: 1.6;">
                         {verification_link}
                     </p>
 
-                    <div style="background: #fef3c7; border: 2px solid #f59e0b; border-radius: 8px; padding: 15px; margin-top: 25px;">
-                        <p style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif; margin: 0; color: #92400e; font-size: 16px; line-height: 1.6;">
-                            <strong style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;">Important:</strong> This verification link expires in 48 hours. You won't be able to access your dashboard until you verify your email.
+                    <div style="background-color: #fef3c7; border: 2px solid #f59e0b; border-radius: 8px; padding: 15px; margin-top: 25px;">
+                        <p style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; margin: 0; color: #92400e; font-size: 16px; line-height: 1.6;">
+                            <strong>Important:</strong> This verification link expires in 48 hours. You won't be able to access your dashboard until you verify your email.
                         </p>
                     </div>
                 </div>
 
                 <!-- Footer -->
-                <div style="text-align: center; color: rgba(255, 255, 255, 0.9); font-size: 14px; margin-top: 20px;">
-                    <p style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif; margin: 0 0 10px 0; line-height: 1.6;">
-                        If you didn't create an account with <span style="font-weight: 900; letter-spacing: 0.10em; text-transform: uppercase; font-variant: small-caps;"><span style="font-size: 1.35em; color: #16A34A; font-variant: normal; font-weight: 900; text-shadow: 2px 2px 3px rgba(22,163,74,0.4);">Y</span>OUR <span style="font-size: 1.35em; color: #16A34A; font-variant: normal; font-weight: 900; text-shadow: 2px 2px 3px rgba(22,163,74,0.4);">T</span>RAINING <span style="font-size: 1.35em; color: #16A34A; font-variant: normal; font-weight: 900; text-shadow: 2px 2px 3px rgba(22,163,74,0.4);">M</span>ONKEY</span>, you can safely ignore this email.
+                <div style="text-align: center; color: #4b5563; font-size: 14px; margin-top: 20px;">
+                    <p style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; margin: 0 0 10px 0; line-height: 1.6;">
+                        If you didn't create an account with <span style="color: #6B8F7F; font-weight: 700;">Y</span>our <span style="color: #6B8F7F; font-weight: 700;">T</span>raining <span style="color: #6B8F7F; font-weight: 700;">M</span>onkey, you can safely ignore this email.
                     </p>
-                    <p style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif; margin: 0; line-height: 1.6;">
-                        Need help? Contact us at <a href="mailto:support@yourtrainingmonkey.com" style="color: #E6F0FF; text-decoration: underline;">support@yourtrainingmonkey.com</a>
+                    <p style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; margin: 0; line-height: 1.6;">
+                        Need help? Contact us at <a href="mailto:support@yourtrainingmonkey.com" style="color: #6B8F7F; text-decoration: underline;">support@yourtrainingmonkey.com</a>
                     </p>
                 </div>
             </div>

@@ -8,9 +8,8 @@ Follows TrainingMonkey's blueprint pattern (similar to chat/routes.py).
 import os
 import logging
 from flask import Blueprint, render_template, request, redirect, url_for, flash, jsonify
-from flask_login import login_required, current_user, login_user
+from flask_login import login_required, current_user
 from .service import EmailVerificationService
-from auth import User
 
 logger = logging.getLogger(__name__)
 
@@ -56,16 +55,30 @@ def verification_pending():
 
 
 @email_verification_blueprint.route('/verify-email', methods=['GET'])
+def verify_email_confirm():
+    """
+    Landing page for the emailed link. Changes nothing: mail providers' link
+    scanners (e.g. Microsoft 365) open every link with a GET, so verifying on
+    GET let a scanner verify the address. The person confirms with a POST.
+    """
+    token = request.args.get('token')
+    if not token:
+        flash('Invalid verification link. Please check your email for the correct link.', 'warning')
+        return redirect(url_for('login'))
+    return render_template('verify_email_confirm.html', token=token)
+
+
+@email_verification_blueprint.route('/verify-email', methods=['POST'])
 def verify_email():
     """
-    Handle email verification link clicks.
-    No authentication required - token IS the authentication.
-    Marks email as verified and logs user in if needed.
+    Mark the email verified. The token proves the person received the email;
+    it does not log anyone in. A link that grants a session would hand one to
+    whoever (or whatever) opens it, so a user on another device logs in normally.
     """
     service = EmailVerificationService()
 
     try:
-        token = request.args.get('token')
+        token = request.form.get('token')
         if not token:
             flash('Invalid verification link. Please check your email for the correct link.', 'warning')
             return redirect(url_for('login'))
@@ -83,20 +96,12 @@ def verify_email():
                 flash('Unable to verify your email. Please try again or contact support.', 'danger')
             return redirect(url_for('login'))
 
-        # Verification successful - log user in if needed
-        user = User.get(user_id)
-        if not user:
-            logger.error(f"User {user_id} not found after successful email verification")
-            flash('Error loading your account. Please try logging in.', 'danger')
-            return redirect(url_for('login'))
+        if current_user.is_authenticated and current_user.id == user_id:
+            flash('Email verified successfully! Please complete your profile setup.', 'success')
+            return redirect(url_for('welcome_post_strava'))
 
-        # Log user in if not already authenticated
-        if not current_user.is_authenticated or current_user.id != user_id:
-            login_user(user)
-            logger.info(f"User {user_id} logged in after email verification")
-
-        flash('Email verified successfully! Please complete your profile setup.', 'success')
-        return redirect(url_for('welcome_post_strava'))
+        flash('Email verified. Log in to continue.', 'success')
+        return redirect(url_for('login'))
 
     except Exception as e:
         logger.error(f"Error in verify_email: {e}")
