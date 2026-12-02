@@ -8,8 +8,9 @@ Follows TrainingMonkey's blueprint pattern (similar to chat/routes.py).
 import os
 import logging
 from flask import Blueprint, render_template, request, redirect, url_for, flash, jsonify
-from flask_login import login_required, current_user
+from flask_login import login_required, current_user, login_user
 from .service import EmailVerificationService
+from auth import User
 
 logger = logging.getLogger(__name__)
 
@@ -71,9 +72,8 @@ def verify_email_confirm():
 @email_verification_blueprint.route('/verify-email', methods=['POST'])
 def verify_email():
     """
-    Mark the email verified. The token proves the person received the email;
-    it does not log anyone in. A link that grants a session would hand one to
-    whoever (or whatever) opens it, so a user on another device logs in normally.
+    Mark the email verified and log the user in, then continue into the app.
+    The token proves the person received the email (a one-time sign-in link).
     """
     service = EmailVerificationService()
 
@@ -96,12 +96,21 @@ def verify_email():
                 flash('Unable to verify your email. Please try again or contact support.', 'danger')
             return redirect(url_for('login'))
 
-        if current_user.is_authenticated and current_user.id == user_id:
-            flash('Email verified successfully! Please complete your profile setup.', 'success')
-            return redirect(url_for('welcome_post_strava'))
+        # Logging in here is safe because only a person's click POSTs; scanners
+        # only GET. The token is single-use and expiring. Strava-created accounts
+        # have no password the user knows, so this click is their way in.
+        user = User.get(user_id)
+        if not user:
+            logger.error(f"User {user_id} not found after successful email verification")
+            flash('Error loading your account. Please sign in with Strava.', 'danger')
+            return redirect(url_for('login'))
 
-        flash('Email verified. Log in to continue.', 'success')
-        return redirect(url_for('login'))
+        if not current_user.is_authenticated or current_user.id != user_id:
+            login_user(user)
+            logger.info(f"User {user_id} logged in after confirming email verification")
+
+        # welcome_post_strava sends new users to onboarding, everyone else to the dashboard
+        return redirect(url_for('welcome_post_strava'))
 
     except Exception as e:
         logger.error(f"Error in verify_email: {e}")
