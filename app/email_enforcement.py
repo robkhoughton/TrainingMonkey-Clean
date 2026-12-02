@@ -12,6 +12,19 @@ import logging
 
 logger = logging.getLogger(__name__)
 
+# API routes a blocked user must still reach, because they are how the block is
+# resolved. Without this, /collect-email cannot save the address and the block is
+# permanent. Only the save itself is listed: once it succeeds the user has a real
+# email, so every later request (send-verification, resend) passes the gate anyway.
+EMAIL_GATE_EXEMPT_API_PATHS = frozenset({
+    '/api/user/update-email',
+})
+
+
+def is_email_gate_exempt(path):
+    """True if an API path must stay reachable for users blocked by the email gate."""
+    return path in EMAIL_GATE_EXEMPT_API_PATHS
+
 
 def has_real_email(email):
     """Check if user has a real email address (not synthetic)."""

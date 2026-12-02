@@ -66,7 +66,7 @@ class User(UserMixin):
         # Convert PostgreSQL Row to dictionary for reliable access
         user_row = user_data[0]
         user_dict = dict(user_row) if hasattr(user_row, 'keys') else user_row
-        logger.info(f"auth: Found user data: {user_dict}")
+        logger.info(f"auth: Found user {user_dict['id']}")
 
         return User(
             id=user_dict['id'],

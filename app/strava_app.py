@@ -90,22 +90,19 @@ def enforce_email_gate_on_api():
     """Block synthetic-email users from API routes after grace period expires."""
     if not request.path.startswith('/api/'):
         return
+    from email_enforcement import get_email_urgency_level, is_email_gate_exempt
+    if is_email_gate_exempt(request.path):
+        return
     if not current_user.is_authenticated:
         return
-    try:
-        from email_enforcement import get_email_urgency_level
-        urgency = get_email_urgency_level({
-            'email': current_user.email,
-            'registration_date': current_user.registration_date,
-            'is_admin': current_user.is_admin,
-            'email_modal_dismissals': getattr(current_user, 'email_modal_dismissals', 0)
-        })
-        if urgency['should_block_access']:
-            return jsonify({'error': 'email_required', 'redirect': '/collect-email'}), 403
-    except Exception as e:
-        logger.error(f"Email gate before_request error for user {current_user.id}: {e}")
-        if '@training-monkey.com' in (current_user.email or ''):
-            return jsonify({'error': 'email_required', 'redirect': '/collect-email'}), 403
+    urgency = get_email_urgency_level({
+        'email': current_user.email,
+        'registration_date': current_user.registration_date,
+        'is_admin': current_user.is_admin,
+        'email_modal_dismissals': getattr(current_user, 'email_modal_dismissals', 0)
+    })
+    if urgency['should_block_access']:
+        return jsonify({'error': 'email_required', 'redirect': '/collect-email'}), 403
 
 @app.before_request
 def log_request_start():
@@ -716,8 +713,6 @@ def oauth_callback():
                         fetch=True
                     )
                     
-                    # Log database query result
-                    logger.info(f"Database query result for user {new_user.id}: {user_data}")
                     if user_data and len(user_data) > 0:
                         logger.info(f"Token data: access_token exists: {bool(user_data[0].get('strava_access_token'))}, refresh_token exists: {bool(user_data[0].get('strava_refresh_token'))}")
                     else:
