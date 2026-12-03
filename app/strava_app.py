@@ -84,6 +84,12 @@ logger = logging.getLogger(__name__)
 app = Flask(__name__)
 app.secret_key = os.environ.get('SECRET_KEY', 'dev-secret-key-change-in-production')
 
+# Users stay signed in across browser restarts (Flask-Login "remember me", 365 days
+# by default). Without it every new browser session meant a Strava round trip.
+app.config['REMEMBER_COOKIE_SECURE'] = os.environ.get('FLASK_ENV') != 'development'
+app.config['REMEMBER_COOKIE_HTTPONLY'] = True
+app.config['REMEMBER_COOKIE_SAMESITE'] = 'Lax'
+
 # API Logging Middleware for Performance Monitoring
 @app.before_request
 def enforce_email_gate_on_api():
@@ -520,7 +526,7 @@ def oauth_callback():
         
         if existing_user:
             # Existing user - log them in and update tokens
-            login_user(existing_user)
+            login_user(existing_user, remember=True)
             
             # Update their Strava tokens
             try:
@@ -682,7 +688,7 @@ def oauth_callback():
             return redirect('/')
         
         # Log in the new user
-        login_user(new_user)
+        login_user(new_user, remember=True)
         session['is_first_login'] = True
         session['signup_source'] = 'landing_page'
         
@@ -2687,7 +2693,7 @@ def login():
 
         user = User.get_by_email(email)
         if user and user.check_password(password):
-            login_user(user)
+            login_user(user, remember=True)
             logger.info(f"User {email} logged in successfully")
 
             if request.is_json:
@@ -2881,7 +2887,7 @@ def strava_auth_signup():
             'client_id': client_id,
             'response_type': 'code',
             'redirect_uri': redirect_uri,
-            'approval_prompt': 'force',
+            'approval_prompt': 'auto',  # authorize screen only for first-time athletes
             'scope': 'read,activity:read_all,profile:read_all'  # Added profile scope for email
         }
 
@@ -3855,7 +3861,7 @@ def strava_auth():
         # Fallback to existing setup flow if no global client ID
         return redirect('/strava-setup')
 
-    auth_url = f"https://www.strava.com/oauth/authorize?client_id={client_id}&response_type=code&redirect_uri={redirect_uri}&approval_prompt=force&scope=read,activity:read_all,profile:read_all"
+    auth_url = f"https://www.strava.com/oauth/authorize?client_id={client_id}&response_type=code&redirect_uri={redirect_uri}&approval_prompt=auto&scope=read,activity:read_all,profile:read_all"
     return redirect(auth_url)
 
 

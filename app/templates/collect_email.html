@@ -57,37 +57,10 @@
             margin-bottom: 28px;
         }
 
-        .benefits {
-            background: #f0fdf4;
-            border-left: 4px solid #6B8F7F;
-            border-radius: 8px;
-            padding: 16px 20px;
-            margin-bottom: 28px;
-        }
 
-        .benefits p {
-            font-weight: 600;
-            color: #1f2937;
-            margin-bottom: 8px;
-            font-size: 0.9rem;
-        }
 
-        .benefits ul {
-            list-style: none;
-            padding: 0;
-        }
 
-        .benefits li {
-            color: #374151;
-            font-size: 0.9rem;
-            padding: 3px 0;
-        }
 
-        .benefits li::before {
-            content: "→ ";
-            color: #6B8F7F;
-            font-weight: 700;
-        }
 
         label {
             display: block;
@@ -185,18 +158,8 @@
 
         <h2>One more step</h2>
         <p class="subtitle">
-            Your Strava account is connected. Add your email to unlock coaching notifications.
+            Your Strava account is connected. Add your email so we can contact you about your account status and updates.
         </p>
-
-        <div class="benefits">
-            <p>You'll receive:</p>
-            <ul>
-                <li>Daily training recommendations (6 AM)</li>
-                <li>Injury risk alerts when patterns change</li>
-                <li>Post-run journal prompts</li>
-                <li>Weekly progress summaries</li>
-            </ul>
-        </div>
 
         <form id="emailForm">
             <label for="email">Your email address</label>
@@ -209,7 +172,7 @@
                 autocomplete="email"
                 autofocus
             />
-            <p class="privacy">No spam. Used only for training notifications. <a href="/privacy-policy" style="color:#6B8F7F;">Privacy Policy</a></p>
+            <p class="privacy">No spam. Used only to contact you about your account. <a href="/privacy-policy" style="color:#6B8F7F;">Privacy Policy</a></p>
             <div class="error-msg" id="errorMsg"></div>
             <button type="submit" class="btn-submit" id="submitBtn">Continue</button>
         </form>
@@ -218,7 +181,7 @@
             <button onclick="toggleWhy()">Why is this required?</button>
         </div>
         <p class="why-text" id="whyText">
-            Your Training Monkey sends personalised coaching via email. Without a real address, we can't reach you. Your Strava account alone doesn't include an email we can use.
+            Strava doesn't share your email with apps, so without one we have no way to reach you about your account: a broken Strava connection, changes to our terms or privacy policy, or service updates.
         </p>
         {% include "partials/support_line.html" %}
     </div>
