@@ -691,7 +691,10 @@ def oauth_callback():
         login_user(new_user, remember=True)
         session['is_first_login'] = True
         session['signup_source'] = 'landing_page'
-        
+        # One-shot flag: the welcome page pops it and fires the GA4 sign_up event,
+        # so each account is counted once, at creation, not per click or reload.
+        session['ga_sign_up'] = True
+
         # Start Strava sync immediately after OAuth success
         try:
             logger.info(f"Starting Strava sync for new user {new_user.id}")
@@ -10792,7 +10795,8 @@ def welcome_post_strava():
                              sync_status=sync_status,
                              athlete_id=athlete_id,
                              user_email=user_email,
-                             has_synthetic_email=has_synthetic_email)
+                             has_synthetic_email=has_synthetic_email,
+                             ga_sign_up=session.pop('ga_sign_up', False))
     else:
         # User is already set up, redirect to dashboard
         return redirect(url_for('dashboard'))

@@ -20,14 +20,7 @@
     <link rel="apple-touch-icon" sizes="110x110" href="{{ url_for('static', filename='images/YTM_Logo_byandfor_110.webp') }}">
     <link rel="shortcut icon" href="{{ url_for('static', filename='images/YTM_Logo_byandfor_110.webp') }}">
 
-    <!-- Google tag (gtag.js) -->
-    <script async src="https://www.googletagmanager.com/gtag/js?id=G-DP521017ER"></script>
-    <script>
-      window.dataLayer = window.dataLayer || [];
-      function gtag(){dataLayer.push(arguments);}
-      gtag('js', new Date());
-      gtag('config', 'G-DP521017ER');
-    </script>
+    {% include '_ga_tag.html' %}
 
     <style>
         * {

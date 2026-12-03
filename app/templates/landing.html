@@ -50,14 +50,7 @@
     }
     </script>
 
-    <!-- Google tag (gtag.js) -->
-    <script async src="https://www.googletagmanager.com/gtag/js?id=G-DP521017ER"></script>
-    <script>
-      window.dataLayer = window.dataLayer || [];
-      function gtag(){dataLayer.push(arguments);}
-      gtag('js', new Date());
-      gtag('config', 'G-DP521017ER');
-    </script>
+    {% include '_ga_tag.html' %}
 
     <style>
 
@@ -1089,6 +1082,9 @@
         }
 
         function trackCTAClick() {
+            if (typeof gtag !== 'undefined') {
+                gtag('event', 'strava_connect_click', {location: 'landing'});
+            }
             fetch('/api/landing/analytics', {
                 method: 'POST',
                 headers: {
@@ -1269,10 +1265,7 @@
                 
                 // Track analytics
                 if (typeof gtag !== 'undefined') {
-                    gtag('event', 'click', {
-                        event_category: 'CTA',
-                        event_label: 'Take Action Header'
-                    });
+                    gtag('event', 'cta_scroll_to_strava');
                 }
             }
         }
