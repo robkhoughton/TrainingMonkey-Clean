@@ -3386,42 +3386,6 @@ def get_detailed_funnel():
         return jsonify({'success': False, 'error': str(e)}), 500
 
 
-@app.route('/dashboard/first-time')
-@login_required
-def first_time_dashboard():
-    """Special dashboard experience for new users from landing page"""
-    if not session.get('new_user_onboarding'):
-        return redirect('/dashboard')
-
-    try:
-        # Use correct date formatting pattern
-        from timezone_utils import get_user_current_date
-        twenty_eight_days_ago = (get_user_current_date(current_user.id) - timedelta(days=28)).strftime('%Y-%m-%d')
-
-        days_of_data = db_utils.execute_query(
-            "SELECT COUNT(DISTINCT date) as days FROM activities WHERE user_id = %s AND date >= %s",
-            (current_user.id, twenty_eight_days_ago),
-            fetch=True
-        )
-
-        activity_count = db_utils.execute_query(
-            "SELECT COUNT(*) as count FROM activities WHERE user_id = %s",
-            (current_user.id,),
-            fetch=True
-        )
-
-        if days_of_data and days_of_data.get('days', 0) >= 14:
-            session.pop('new_user_onboarding', None)
-            return redirect('/dashboard?highlight=divergence&new_user=true')
-        else:
-            return render_template('onboarding.html',
-                                   days_needed=max(0, 28 - days_of_data.get('days', 0)) if days_of_data else 28,
-                                   activity_count=activity_count.get('count', 0) if activity_count else 0)
-
-    except Exception as e:
-        logger.error(f"Error checking user data: {str(e)}")
-        return redirect('/dashboard')
-
 # Removed duplicate / route - keeping only the first one
 # FIXED: There were two @app.route('/') definitions causing conflicts
 # - Line 1679: home() function (KEPT)
