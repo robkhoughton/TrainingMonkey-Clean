@@ -148,25 +148,32 @@ function App() {
     }
   };
 
-  // Render entry pages (full-screen, bypass nav) when app state demands it
+  // Render entry pages (full-screen, bypass nav) when app state demands it.
+  // The email reminder sits above them too: a new user lands on these first.
   if (routeChecked && appRoute) {
     if (appRoute.route === 'post_workout') {
       return (
-        <PostWorkoutEntryPage
-          activityName={appRoute.activity_name}
-          activityDate={appRoute.activity_date}
-          onDismiss={dismissEntryPage}
-          onNextWorkout={goToNextWorkout}
-        />
+        <>
+          <EmailVerifyBanner />
+          <PostWorkoutEntryPage
+            activityName={appRoute.activity_name}
+            activityDate={appRoute.activity_date}
+            onDismiss={dismissEntryPage}
+            onNextWorkout={goToNextWorkout}
+          />
+        </>
       );
     }
     if (appRoute.route === 'morning') {
       return (
-        <MorningEntryPage
-          onToday={goToToday}
-          onNextWorkout={goToNextWorkout}
-          onDismiss={dismissEntryPage}
-        />
+        <>
+          <EmailVerifyBanner />
+          <MorningEntryPage
+            onToday={goToToday}
+            onNextWorkout={goToNextWorkout}
+            onDismiss={dismissEntryPage}
+          />
+        </>
       );
     }
   }
