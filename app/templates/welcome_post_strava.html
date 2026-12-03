@@ -57,61 +57,32 @@
             align-items: flex-start;
         }
 
-        /* Monkey mascot styling with circular text */
+        /* Monkey mascot: same image and treatment as the Settings header */
         .monkey-mascot {
-            position: relative;
-            z-index: 2;
-            width: 120px;
-            height: 120px;
+            flex-shrink: 0;
+            width: 160px;
+            height: 160px;
             margin: 0;
             filter: drop-shadow(2px 4px 8px rgba(0,0,0,0.3));
-            transition: transform 0.3s ease;
-        }
-
-        .monkey-mascot:hover {
-            transform: scale(1.05) rotate(5deg);
         }
 
         .monkey-mascot img {
             width: 100%;
             height: 100%;
             object-fit: contain;
-            border-radius: 50%;
-            background: linear-gradient(135deg, #78909c 0%, #607d8b 100%);
-            backdrop-filter: blur(10px);
-            border: 2px solid rgba(255, 255, 255, 0.2);
+            display: block;
         }
 
-        /* Circular text around monkey mascot */
-        .circular-text {
-            position: absolute;
-            top: 50%;
-            left: 50%;
-            transform: translate(-50%, -50%);
-            width: 180px;
-            height: 180px;
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 14px;
+        .audience-note {
+            margin-top: 0.5rem;
             font-weight: 600;
-            color: #607d8b;
-            text-shadow: 1px 1px 2px rgba(255,255,255,0.8);
-            pointer-events: none;
-            z-index: 3;
+            color: #1f2937;
+            max-width: 75ch;
         }
 
-        .circular-text svg {
-            width: 100%;
-            height: 100%;
-        }
-
-        .circular-text text {
-            fill: #607d8b;
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
-            font-weight: 600;
-            text-shadow: 1px 1px 2px rgba(255,255,255,0.8);
+        .ytm-word {
+            color: #6B8F7F;
+            font-weight: 700;
         }
 
         .welcome-text {
@@ -427,33 +398,7 @@
             </div>
             <div class="mascot-section">
                 <div class="monkey-mascot">
-                    <img src="{{ url_for('static', filename='images/YTM_Logo_byandfor_300.webp') }}" alt="Your Training Monkey Logo">
-                    <div class="circular-text">
-                        <svg viewBox="0 0 200 200">
-                            <defs>
-                                <!-- Drop shadow filter -->
-                                <filter id="textShadow" x="-50%" y="-50%" width="200%" height="200%">
-                                    <feDropShadow dx="2" dy="2" stdDeviation="2" flood-color="rgba(0,0,0,0.3)"/>
-                                </filter>
-                                <!-- Upper half circle path -->
-                                <path id="upperCircle" d="M 20, 100 A 80,80 0 0,1 180, 100"/>
-                                <!-- Lower half circle path (reversed for upright text) -->
-                                <path id="lowerCircle" d="M 20, 100 A 80,80 0 0,0 180, 100"/>
-                            </defs>
-                            <!-- Upper text -->
-                            <text font-size="18" font-weight="700" filter="url(#textShadow)">
-                                <textPath href="#upperCircle" startOffset="50%" text-anchor="middle">
-                                    Your Training Monkey
-                                </textPath>
-                            </text>
-                            <!-- Lower text (upright) -->
-                            <text>
-                                <textPath href="#lowerCircle" startOffset="50%" text-anchor="middle">
-                                    Prevent Injuries • Train Smarter
-                                </textPath>
-                            </text>
-                        </svg>
-                    </div>
+                    <img src="{{ url_for('static', filename='images/YTM_waterColor_patch800x800_clean.webp') }}" alt="Your Training Monkey - YTM Logo">
                 </div>
             </div>
         </div>
@@ -462,7 +407,7 @@
             <div class="content-section">
             <div class="strava-success">
                 <div class="success-icon">✅</div>
-                <h3>🎉 Strava Connected Successfully!</h3>
+                <h3>Strava Connected Successfully!</h3>
                 <p>Your Strava account (Athlete ID No. <strong>{{ athlete_id }}</strong>) associated with <strong>{{ user_email }}</strong> has been linked. Your training data is now syncing with <em><strong>Your Training Monkey</strong></em>.</p>
             </div>
         </div>
@@ -471,6 +416,7 @@
         <div class="form-container">
             <h3>Two quick questions</h3>
             <p>This is the minimum the model needs to give you meaningful coaching feedback. Everything else it will learn from your training data.</p>
+            <p class="audience-note"><span class="ytm-word">Y</span>our <span class="ytm-word">T</span>raining <span class="ytm-word">M</span>onkey is built for endurance trail runners.</p>
 
             <form action="{{ url_for('welcome_stage1') }}" method="POST" class="onboarding-form">
                 <!-- Email Field (Required for users with synthetic emails) -->
@@ -520,7 +466,7 @@
                                 <option value="other">Other</option>
                             </select>
                             <div id="sport_warning" style="display:none; margin-top: 0.75rem; padding: 0.75rem; background: #f1f5f9; border-left: 3px solid #94a3b8; border-radius: 4px;">
-                                <p style="margin: 0; font-size: 0.875rem; color: #475569;">This app is built for runners. It will sync your data and track training load, but the coaching recommendations won't be as useful for your sport.</p>
+                                <p style="margin: 0; font-size: 0.875rem; color: #475569;"><span class="ytm-word">Y</span>our <span class="ytm-word">T</span>raining <span class="ytm-word">M</span>onkey is built for endurance trail runners. For other sports it syncs your data and tracks load, but its coaching isn't designed for you and isn't advised.</p>
                             </div>
                         </div>
                     </div>
@@ -585,8 +531,8 @@
             const sportSelect = document.getElementById('primary_sport');
             const sportWarning = document.getElementById('sport_warning');
             sportSelect.addEventListener('change', function() {
-                const nonRunner = ['cycling', 'other'].includes(this.value);
-                sportWarning.style.display = nonRunner ? 'block' : 'none';
+                const notTrail = this.value !== '' && this.value !== 'trail_running';
+                sportWarning.style.display = notTrail ? 'block' : 'none';
                 validateForm();
             });
 
