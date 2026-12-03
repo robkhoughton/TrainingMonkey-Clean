@@ -2084,6 +2084,11 @@ def sitemap():
         logger.error(f"Error serving sitemap.xml: {str(e)}")
         return '', 404
 
+@app.route('/robots.txt')
+def robots_txt():
+    """Serve robots.txt at the site root, the only place crawlers look for it"""
+    return send_from_directory('static', 'robots.txt', mimetype='text/plain')
+
 @app.route('/YTM_Logo_byandfor_110.webp')
 def favicon_webp():
     """Serve webp favicon"""

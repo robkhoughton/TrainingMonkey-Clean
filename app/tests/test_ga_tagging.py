@@ -59,3 +59,14 @@ def test_returning_user_never_fires_sign_up():
     finally:
         patcher.stop()
     assert "'sign_up'" not in html
+
+
+def test_robots_txt_served_at_root():
+    """Crawlers only request /robots.txt; the file in static/ must be served there."""
+    app.config['TESTING'] = True
+    resp = app.test_client().get('/robots.txt')
+    assert resp.status_code == 200
+    assert resp.mimetype == 'text/plain'
+    body = resp.get_data(as_text=True)
+    assert 'Disallow: /dashboard' in body
+    assert 'Sitemap: https://yourtrainingmonkey.com/sitemap.xml' in body
