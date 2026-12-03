@@ -1,12 +1,14 @@
 # Email Verification System - Debugging Guide
 
-**Last Updated:** August 3, 2026
+**Last Updated:** December 2, 2026
 **System Status:** ✅ Working (Production)
 
 **SMTP provider history:** Zoho (original, this guide's original version) → blocked outbound
 relay from Cloud Run's IP ranges (Zoho only trusts known office/residential IPs, not shared
-datacenter IPs) → SendGrid (April 2026 trial) → **Gmail SMTP (current, since July 2026)**.
-Env vars and troubleshooting below are updated for the current Gmail setup; the module
+datacenter IPs) → SendGrid (April 2026 trial) → Gmail SMTP (July 2026) → **Zoho ZeptoMail
+(current, since December 2026)**. ZeptoMail is Zoho's transactional service, not the Zoho
+mailbox; mailbox SMTP was retried in December 2026 and blocked again (`554 5.1.8`).
+Env vars and troubleshooting below are updated for the current ZeptoMail setup; the module
 architecture, routes, and DB queries are provider-agnostic and unchanged.
 
 ---
@@ -28,7 +30,7 @@ architecture, routes, and DB queries are provider-agnostic and unchanged.
 The email verification system requires new users to verify their email addresses before accessing the dashboard. It integrates with:
 - **Strava OAuth** - Captures real email addresses during signup
 - **Email Verification Module** - Sends verification emails with secure tokens
-- **SMTP (Gmail)** - Sends emails via rob.houghton.ca@gmail.com
+- **SMTP (Zoho ZeptoMail)** - Sends emails from noreply@yourtrainingmonkey.com
 - **PostgreSQL** - Stores verification tokens and status
 
 **Key Files:**
@@ -101,11 +103,11 @@ app/email_verification/
 **Cloud Run Environment Variables:**
 
 ```bash
-SMTP_HOST=smtp.gmail.com
+SMTP_HOST=smtp.zeptomail.com
 SMTP_PORT=587
-SMTP_USER=rob.houghton.ca@gmail.com
-SMTP_PASSWORD=<GMAIL_APP_PASSWORD>  # stored in Secret Manager as `smtp-password`, never plaintext
-SMTP_FROM_EMAIL=rob.houghton.ca@gmail.com  # MUST match SMTP_USER for Gmail
+SMTP_USER=emailapikey  # fixed ZeptoMail SMTP username
+SMTP_PASSWORD=<ZEPTOMAIL_SMTP_PASSWORD>  # Secret Manager `zeptomail-smtp-token`, never plaintext
+SMTP_FROM_EMAIL=noreply@yourtrainingmonkey.com  # any address on the verified domain
 APP_BASE_URL=https://yourtrainingmonkey.com
 ```
 
@@ -130,17 +132,17 @@ gcloud run services describe strava-training-personal \
 listed — this exact mistake caused the July 3, 2026 production outage (an ad-hoc
 `--set-secrets smtp-password` silently dropped `DATABASE_URL` and four other secrets,
 crash-looping the service). `SMTP_PASSWORD` is a Secret Manager reference
-(`smtp-password:latest`), not a plaintext env var.
+(`zeptomail-smtp-token:latest`), not a plaintext env var.
 
 ```bash
 # Update a plain env var
 gcloud run services update strava-training-personal \
-  --update-env-vars="SMTP_FROM_EMAIL=rob.houghton.ca@gmail.com" \
+  --update-env-vars="SMTP_FROM_EMAIL=noreply@yourtrainingmonkey.com" \
   --region=us-central1
 
 # Update the SMTP secret (merge — preserves every other secret binding)
 gcloud run services update strava-training-personal \
-  --update-secrets="SMTP_PASSWORD=smtp-password:latest" \
+  --update-secrets="SMTP_PASSWORD=zeptomail-smtp-token:latest" \
   --region=us-central1
 ```
 
@@ -175,7 +177,7 @@ gcloud run services update strava-training-personal \
 
 **Cause:** This was a Zoho-specific failure (SMTP_FROM_EMAIL must match SMTP_USER for
 Zoho auth) — kept here for history since old logs may still show it. Not applicable to
-the current Gmail setup, which failed differently: Zoho's real production blocker was
+the current ZeptoMail setup. The mailbox's actual failure was different: Zoho's real production blocker was
 that it refuses outbound relay from shared datacenter IP ranges (e.g. Cloud Run), which
 doesn't surface as this error — it worked in local testing and failed silently in prod.
 That's the actual reason the provider moved off Zoho, not this relay error.
@@ -375,7 +377,7 @@ gcloud run services describe strava-training-personal \
 - SMTP_PORT
 - SMTP_USER
 - SMTP_PASSWORD
-- SMTP_FROM_EMAIL (must equal SMTP_USER for Gmail)
+- SMTP_FROM_EMAIL (an address on yourtrainingmonkey.com)
 - APP_BASE_URL
 
 ---
@@ -589,8 +591,8 @@ WHERE id = 105;
 **URL:** https://strava-training-personal-382535371225.us-central1.run.app
 **Domain:** https://yourtrainingmonkey.com
 **Database:** train-d (PostgreSQL)
-**SMTP Provider:** Gmail
-**SMTP User:** rob.houghton.ca@gmail.com
+**SMTP Provider:** Zoho ZeptoMail (smtp.zeptomail.com)
+**Sender:** noreply@yourtrainingmonkey.com
 
 ### Key Commands
 
@@ -644,6 +646,12 @@ print(result)
 - App password moved to Secret Manager (`smtp-password`), wired via `--update-secrets`
 - Live send test passed in production; verified end-to-end (send → click → verify → login)
 
+**December 2026:**
+- Gmail exposed the developer's personal address as the sender to every user
+- Migrated to **Zoho ZeptoMail** (current), sender noreply@yourtrainingmonkey.com
+- DNS (Squarespace): DKIM TXT `2192356._domainkey`, bounce CNAME `bounce-zem` → `cluster89.zeptomail.com`
+- Test send: DKIM, SPF (via bounce-zem) and DMARC all pass at Gmail
+
 ---
 
 ## Support Contacts
@@ -651,7 +659,7 @@ print(result)
 **Developer:** Rob Houghton
 **Email:** rob.houghton.ca@gmail.com
 **Strava Test Account:** Athlete ID 196816006
-**SMTP Provider:** Gmail (rob.houghton.ca@gmail.com)
+**SMTP Provider:** Zoho ZeptoMail (noreply@yourtrainingmonkey.com)
 
 ---
 
