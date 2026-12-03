@@ -153,10 +153,13 @@ def check_verification_status():
 
     try:
         verified = service.is_verified(current_user.id)
+        email = service.get_user_email(current_user.id) or ''
         return jsonify({
             'success': True,
             'verified': verified,
-            'user_id': current_user.id
+            'user_id': current_user.id,
+            # The dashboard reminder only applies to a real address awaiting verification
+            'email': email if '@training-monkey.com' not in email else None,
         })
     except Exception as e:
         logger.error(f"Error checking verification status for user {current_user.id}: {e}")

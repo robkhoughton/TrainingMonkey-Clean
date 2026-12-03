@@ -786,8 +786,9 @@ def oauth_callback():
             # Always redirect to pending (even if send failed - user can resend)
             return redirect('/email-verification-pending')
         else:
-            # Synthetic email → require real email before entering app
-            return redirect('/collect-email')
+            # Synthetic email (Strava never shares one): the welcome page asks for it
+            # alongside age and sport, so signup is one screen after Strava.
+            return redirect('/welcome-post-strava')
 
     except Exception as e:
         error_msg = f"OAuth callback error: {str(e)}"
@@ -10815,6 +10816,24 @@ def welcome_stage1():
             flash('Please fill in all required fields.', 'error')
             return redirect(url_for('welcome_post_strava'))
 
+        # Email is asked on this page when the account only has the synthetic
+        # Strava address. Validate it before anything is saved, so a bad or taken
+        # address leaves the user on this page with nothing half-written.
+        from email_enforcement import has_real_email
+        needs_email = not has_real_email(current_user.email)
+        new_email = (request.form.get('email') or '').strip().lower()
+        if needs_email:
+            if '@' not in new_email or '.' not in new_email.split('@')[-1]:
+                flash('Please enter a valid email address.', 'error')
+                return redirect(url_for('welcome_post_strava'))
+            taken = db_utils.execute_query(
+                "SELECT id FROM user_settings WHERE email = %s AND id != %s",
+                (new_email, user_id), fetch=True
+            )
+            if taken:
+                flash('That email is already used by another account. Sign in with Strava using that account, or email support@yourtrainingmonkey.com.', 'error')
+                return redirect(url_for('welcome_post_strava'))
+
         # Accept age directly; synthesize a July 1 birthdate so age stays correct ±6 months
         # going forward using existing calculate_age_from_birthdate() logic
         from datetime import date
@@ -10931,53 +10950,24 @@ def welcome_stage1():
         success = user_account_manager.complete_onboarding(user_id)
         
         if success:
-            # Check if user updated email from synthetic → real
-            user_provided_email = request.form.get('email', '').strip().lower()
+            if needs_email:
+                db_utils.execute_query(
+                    "UPDATE user_settings SET email = %s WHERE id = %s",
+                    (new_email, user_id), fetch=False
+                )
+                logger.info(f"User {user_id} set email at onboarding")
+                try:
+                    from admin_notifications import notify_admin_of_new_user
+                    notify_admin_of_new_user(user_id, new_email)
+                except Exception as e:
+                    logger.warning(f"Failed to send admin notification for user {user_id}: {e}")
+                # Verification runs in the background of the app: the user goes
+                # straight to the dashboard, which reminds them until it's done.
+                base_url = os.environ.get('APP_BASE_URL', 'https://yourtrainingmonkey.com')
+                sent, error = EmailVerificationService().send_verification(user_id, new_email, base_url)
+                if not sent:
+                    logger.error(f"Failed to send verification to user {user_id}: {error}")
 
-            if user_provided_email and '@' in user_provided_email:
-                service = EmailVerificationService()
-                current_email = service.get_user_email(user_id)
-
-                # Email update: synthetic → real
-                if current_email and current_email != user_provided_email and '@training-monkey.com' in current_email:
-                    # Validate format
-                    if '@' not in user_provided_email or '.' not in user_provided_email:
-                        flash('Invalid email format', 'error')
-                        return redirect(url_for('welcome_post_strava'))
-
-                    # Check duplicate
-                    from db_utils import execute_query
-                    existing = execute_query(
-                        "SELECT id FROM user_settings WHERE email = %s AND id != %s",
-                        (user_provided_email, user_id), fetch=True
-                    )
-
-                    if existing:
-                        flash('Email already in use', 'error')
-                        return redirect(url_for('welcome_post_strava'))
-
-                    # Update email
-                    execute_query(
-                        "UPDATE user_settings SET email = %s WHERE id = %s",
-                        (user_provided_email, user_id), fetch=False
-                    )
-
-                    # Send verification
-                    base_url = os.environ.get('APP_BASE_URL', 'https://yourtrainingmonkey.com')
-                    success, error = service.send_verification(user_id, user_provided_email, base_url)
-
-                    if not success:
-                        logger.error(f"Failed to send verification: {error}")
-                        flash('Trouble sending verification. Use resend button.', 'warning')
-
-                    session.pop('strava_sync_in_progress', None)
-                    session.pop('strava_sync_complete', None)
-                    session.pop('strava_sync_failed', None)
-
-                    # Redirect to verification
-                    return redirect('/email-verification-pending')
-
-            # No email update → normal flow
             # Onboarding completed successfully - redirect to dashboard
             # Clear any sync status from session since onboarding is complete
             session.pop('strava_sync_in_progress', None)

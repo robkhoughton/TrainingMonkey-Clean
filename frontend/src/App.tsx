@@ -1,5 +1,6 @@
 // App.tsx - UPDATED with compact file folder tab styling
 import React, { useState, useEffect } from 'react';
+import EmailVerifyBanner from './EmailVerifyBanner';
 import './App.css';
 import TrainingLoadDashboard from './TrainingLoadDashboard';
 import ActivitiesPage from './ActivitiesPage';
@@ -172,6 +173,7 @@ function App() {
 
   return (
     <div className="App" style={{ display: 'flex', flexDirection: 'column', minHeight: '100vh' }}>
+      <EmailVerifyBanner />
       {/* Your existing tab navigation code */}
       <div style={{
         backgroundColor: '#f1f5f9',

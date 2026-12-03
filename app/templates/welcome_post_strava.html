@@ -73,6 +73,29 @@
             display: block;
         }
 
+        .field-help {
+            margin: 0.5rem 0 0 0;
+            font-size: 0.8125rem;
+            color: #6b7280;
+            max-width: 75ch;
+        }
+
+        .form-flash {
+            margin: 1rem 0;
+            padding: 0.75rem 1rem;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            background: #f0fdf4;
+            color: #166534;
+            border: 1px solid #bbf7d0;
+        }
+
+        .form-flash-error {
+            background: #fee2e2;
+            color: #991b1b;
+            border-color: #fecaca;
+        }
+
         .audience-note {
             margin-top: 0.5rem;
             font-weight: 600;
@@ -414,30 +437,24 @@
 
         <!-- Form Container -->
         <div class="form-container">
-            <h3>Two quick questions</h3>
+            <h3>{{ 'Three' if has_synthetic_email else 'Two' }} quick questions</h3>
             <p>This is the minimum the model needs to give you meaningful coaching feedback. Everything else it will learn from your training data.</p>
             <p class="audience-note"><span class="ytm-word">Y</span>our <span class="ytm-word">T</span>raining <span class="ytm-word">M</span>onkey is built for endurance trail runners.</p>
 
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% for category, message in messages %}
+                    <div class="form-flash {{ 'form-flash-error' if category in ('danger', 'error', 'warning') else '' }}">{{ message }}</div>
+                {% endfor %}
+            {% endwith %}
+
             <form action="{{ url_for('welcome_stage1') }}" method="POST" class="onboarding-form">
-                <!-- Email Field (Required for users with synthetic emails) -->
+                <!-- Email: Strava never shares one, so it's asked here, once -->
                 {% if has_synthetic_email %}
-                <div class="form-group" style="background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%); border: 2px solid #f59e0b; border-radius: 12px; padding: 20px; margin-bottom: 25px;">
-                    <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 10px;">
-                        <span style="font-size: 24px;">📧</span>
-                        <label for="email" style="font-size: 1.1rem; font-weight: 700; color: #92400e; margin: 0;">Email Address (Required)</label>
-                    </div>
-                    <input type="email"
-                           id="email"
-                           name="email"
-                           placeholder="your.email@example.com"
-                           required
-                           style="width: 100%; padding: 12px; border: 2px solid #f59e0b; border-radius: 8px; font-size: 1rem; background: white;">
-                    <div style="margin-top: 10px; font-size: 0.9rem; color: #78350f;">
-                        <strong>⚠️ Required:</strong> We need a valid email address for account notifications.
-                        <div style="margin-top: 10px; padding: 10px; background: rgba(255,255,255,0.7); border-radius: 6px;">
-                            <span style="color: #166534;">🔒 <strong>Privacy:</strong> Your email will never be spammed, shared, or used for any purpose outside the scope of this application.</span>
-                        </div>
-                    </div>
+                <div class="form-group">
+                    <label for="email">Your Email</label>
+                    <input type="email" id="email" name="email" autocomplete="email"
+                           placeholder="you@example.com" required style="max-width: 420px;">
+                    <p class="field-help">We'll send a link to verify it. You can start training right away. Used only for your training account, never shared.</p>
                 </div>
                 {% endif %}
 
@@ -523,11 +540,15 @@
             function validateForm() {
                 const age = parseInt(ageInput.value);
                 const primarySport = document.getElementById('primary_sport').value;
-                const isValid = age >= 13 && age <= 99 && primarySport;
+                const emailInput = document.getElementById('email');
+                const emailOk = !emailInput || emailInput.checkValidity();
+                const isValid = age >= 13 && age <= 99 && primarySport && emailOk;
                 submitBtn.disabled = !isValid;
             }
 
             ageInput.addEventListener('input', validateForm);
+            const emailField = document.getElementById('email');
+            if (emailField) emailField.addEventListener('input', validateForm);
 
             const sportSelect = document.getElementById('primary_sport');
             const sportWarning = document.getElementById('sport_warning');
