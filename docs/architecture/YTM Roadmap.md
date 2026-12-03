@@ -40,6 +40,8 @@ Untagged bullets below the Landing Strip are legacy backlog from before this pro
 
 *(new ideas land here — untriaged)*
 
+- GA4 `onboarding_complete` event when the welcome form is submitted, to measure how many signups finish it (needs a session-flag handoff into the React dashboard, like `sign_up`) (2026-12-03)
+- `SoftwareApplication` JSON-LD on the landing page, the YTM counterpart to Run the Rim's `SportsEvent` markup (2026-12-03)
 - Adequate Context Gate (ticket 04) blocking message: add a variant for users connected to intervals.icu but not journaling — "your wearable syncs automatically, but the coach also needs to hear from you" instead of the generic "log a few entries" line, since these users may believe connecting the wearable already satisfied their data obligation (2026-09-06)
 - Update FAQ & Guide pages to explain model confidence and coaching philosophy, using Training Metrics, Athlete Model, and Model Confidence
 - Add hill sprints and LIFTMOR-M as workout types
