@@ -8,9 +8,8 @@ Follows TrainingMonkey's blueprint pattern (similar to chat/routes.py).
 import os
 import logging
 from flask import Blueprint, render_template, request, redirect, url_for, flash, jsonify
-from flask_login import login_required, current_user, login_user
+from flask_login import login_required, current_user
 from .service import EmailVerificationService
-from auth import User
 
 logger = logging.getLogger(__name__)
 
@@ -55,62 +54,42 @@ def verification_pending():
         return redirect(url_for('dashboard'))
 
 
-@email_verification_blueprint.route('/verify-email', methods=['GET'])
-def verify_email_confirm():
-    """
-    Landing page for the emailed link. Changes nothing: mail providers' link
-    scanners (e.g. Microsoft 365) open every link with a GET, so verifying on
-    GET let a scanner verify the address. The person confirms with a POST.
-    """
-    token = request.args.get('token')
-    if not token:
-        flash('Invalid verification link. Please check your email for the correct link.', 'warning')
-        return redirect(url_for('login'))
-    return render_template('verify_email_confirm.html', token=token)
-
-
-@email_verification_blueprint.route('/verify-email', methods=['POST'])
+@email_verification_blueprint.route('/verify-email', methods=['GET', 'POST'])
 def verify_email():
     """
-    Mark the email verified and log the user in, then continue into the app.
-    The token proves the person received the email (a one-time sign-in link).
+    Mark the email verified from the emailed link. The link never logs anyone
+    in: mail scanners (e.g. Microsoft 365) open every link, and a link that
+    grants a session hands one to the scanner. Opening the link only proves
+    the address receives mail, which is what verification is for.
+
+    Same browser as signup: continue straight into the app. Another browser or
+    device: the signup window's pending page polls and moves on by itself.
+    POST is accepted for confirm pages that were already open before this change.
     """
     service = EmailVerificationService()
 
     try:
-        token = request.form.get('token')
+        token = request.values.get('token')
         if not token:
             flash('Invalid verification link. Please check your email for the correct link.', 'warning')
             return redirect(url_for('login'))
 
-        # Verify token (handles expiry check, DB update)
         success, user_id, error = service.verify_email_token(token)
 
         if not success:
-            # Handle specific error types
             if 'expired' in error.lower():
-                flash('Verification link has expired. Please request a new one.', 'warning')
+                flash('Verification link has expired. Sign in with Strava to get a new one.', 'warning')
             elif 'invalid' in error.lower():
                 flash('Invalid verification link. Please check your email.', 'warning')
             else:
                 flash('Unable to verify your email. Please try again or contact support.', 'danger')
             return redirect(url_for('login'))
 
-        # Logging in here is safe because only a person's click POSTs; scanners
-        # only GET. The token is single-use and expiring. Strava-created accounts
-        # have no password the user knows, so this click is their way in.
-        user = User.get(user_id)
-        if not user:
-            logger.error(f"User {user_id} not found after successful email verification")
-            flash('Error loading your account. Please sign in with Strava.', 'danger')
-            return redirect(url_for('login'))
+        if current_user.is_authenticated and current_user.id == user_id:
+            # welcome_post_strava sends new users to onboarding, everyone else to the dashboard
+            return redirect(url_for('welcome_post_strava'))
 
-        if not current_user.is_authenticated or current_user.id != user_id:
-            login_user(user)
-            logger.info(f"User {user_id} logged in after confirming email verification")
-
-        # welcome_post_strava sends new users to onboarding, everyone else to the dashboard
-        return redirect(url_for('welcome_post_strava'))
+        return render_template('email_verified.html')
 
     except Exception as e:
         logger.error(f"Error in verify_email: {e}")

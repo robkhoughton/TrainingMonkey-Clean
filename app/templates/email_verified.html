@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="robots" content="noindex">
-    <title>Confirm Your Email - Your Training Monkey</title>
+    <title>Email Verified - Your Training Monkey</title>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
 
@@ -37,20 +37,9 @@
         h2 { font-size: 1.5rem; font-weight: 700; color: #1f2937; margin-bottom: 12px; }
         .subtitle { color: #4b5563; margin-bottom: 8px; max-width: 75ch; }
 
-        .btn-submit {
-            width: 100%;
-            background: #FF5722;
-            color: white;
-            border: none;
-            padding: 14px;
-            border-radius: 10px;
-            font-size: 1rem;
-            font-weight: 700;
-            cursor: pointer;
-            margin-top: 20px;
-            transition: background 0.2s, transform 0.1s;
-        }
-        .btn-submit:hover { background: #e64a19; transform: translateY(-1px); }
+        .strava-signin { display: block; text-align: center; margin-top: 24px; }
+        .strava-signin img { height: 48px; width: auto; }
+        .fallback-note { color: #6b7280; font-size: 0.875rem; text-align: center; margin-top: 24px; }
     </style>
 </head>
 <body>
@@ -59,13 +48,14 @@
             <h1><span>Y</span>our <span>T</span>raining <span>M</span>onkey</h1>
         </div>
 
-        <h2>Confirm your email</h2>
-        <p class="subtitle">Tap the button to finish verifying your email address.</p>
+        <h2>Email verified</h2>
+        <p class="subtitle">Continue in the window where you signed up. It moves on by itself.</p>
 
-        <form method="POST" action="/verify-email">
-            <input type="hidden" name="token" value="{{ token }}">
-            <button type="submit" class="btn-submit">Confirm my email</button>
-        </form>
+        <p class="fallback-note">Closed that window, or signing in here instead?</p>
+        <a href="/auth/strava" class="strava-signin">
+            <img src="/static/connect-with-strava-orange.svg" alt="Connect with Strava">
+        </a>
+        {% include "partials/support_line.html" %}
     </div>
 </body>
 </html>

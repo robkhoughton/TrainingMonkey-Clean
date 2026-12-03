@@ -97,10 +97,9 @@ def verify_token(token):
 
         # Look up user with this token
         result = execute_query(
-            """SELECT id, email, email_verification_expires_at
+            """SELECT id, email, email_verified, email_verification_expires_at
                FROM user_settings
-               WHERE email_verification_token = %s
-               AND email_verified = false""",
+               WHERE email_verification_token = %s""",
             (hashed_token,),
             fetch=True
         )
@@ -113,6 +112,11 @@ def verify_token(token):
         user_id = user['id']
         expires_at = user['email_verification_expires_at']
 
+        # Idempotent: mail scanners open the link before the person does, so the
+        # person's click often finds the address already verified.
+        if user['email_verified']:
+            return True, user_id, None
+
         # Check if token expired
         if expires_at and datetime.now() > expires_at:
             logger.warning(f"Expired verification token for user {user_id}")
@@ -121,9 +125,7 @@ def verify_token(token):
         # Mark email as verified
         execute_query(
             """UPDATE user_settings
-               SET email_verified = true,
-                   email_verification_token = NULL,
-                   email_verification_expires_at = NULL
+               SET email_verified = true
                WHERE id = %s""",
             (user_id,),
             fetch=False

@@ -1,10 +1,12 @@
-"""The emailed verification link must not verify or log in on GET.
+"""The emailed verification link verifies on open but never logs anyone in.
 
-Regression: Microsoft 365's link scanner opened the link (two parallel GETs from a
-Microsoft IP, 18 s after sending), verified the address and was given a logged-in
-session as the user. GET now only renders a confirm page. The person's click (a
-POST, which scanners don't send) verifies and logs them in: Strava-created
-accounts have no password they know, so sending them to /login was a dead end."""
+History: Microsoft 365's link scanner opens every emailed link (two parallel GETs
+from a Microsoft IP, ~20 s after sending). When the link logged the opener in, the
+scanner got a session as the user. A confirm button stopped that but added a
+screen to every signup. Now opening the link verifies the address (all a scanner
+can prove is that the mail arrived, which is what verification is for) and grants
+no session: the signup browser continues into the app, any other browser gets a
+"verified" page while the signup window's pending page moves on by itself."""
 
 from unittest import mock
 
@@ -19,32 +21,42 @@ def _client():
 
 
 @mock.patch('email_verification.routes.EmailVerificationService')
-def test_get_renders_confirm_page_and_changes_nothing(service_cls):
-    resp = _client().get('/verify-email?token=abc123')
+def test_link_from_another_browser_verifies_without_logging_in(service_cls):
+    service_cls.return_value.verify_email_token.return_value = (True, 58, None)
+    client = _client()
+    resp = client.get('/verify-email?token=abc123')
+    service_cls.return_value.verify_email_token.assert_called_once_with('abc123')
     assert resp.status_code == 200
-    body = resp.get_data(as_text=True)
-    assert 'method="POST"' in body and 'value="abc123"' in body
-    service_cls.return_value.verify_email_token.assert_not_called()
+    assert 'Email verified' in resp.get_data(as_text=True)
+    with client.session_transaction() as sess:
+        assert '_user_id' not in sess
 
 
-@mock.patch('email_verification.routes.User')
 @mock.patch('email_verification.routes.EmailVerificationService')
-def test_post_verifies_logs_in_and_continues_into_app(service_cls, user_cls):
+def test_link_in_signup_browser_continues_into_app(service_cls):
     service_cls.return_value.verify_email_token.return_value = (True, 58, None)
     user = mock.Mock(id=58, is_active=True, is_authenticated=True, is_anonymous=False)
-    user.get_id.return_value = '58'
-    user_cls.get.return_value = user
-    client = _client()
-    resp = client.post('/verify-email', data={'token': 'abc123'})
-    service_cls.return_value.verify_email_token.assert_called_once_with('abc123')
-    user_cls.get.assert_called_once_with(58)
+    with mock.patch.object(strava_app.login_manager, '_user_callback', return_value=user):
+        client = _client()
+        with client.session_transaction() as sess:
+            sess['_user_id'] = '58'
+            sess['_fresh'] = True
+        resp = client.get('/verify-email?token=abc123')
     assert resp.status_code == 302 and resp.headers['Location'].endswith('/welcome-post-strava')
-    with client.session_transaction() as sess:
-        assert sess.get('_user_id') == '58'
 
 
 @mock.patch('email_verification.routes.EmailVerificationService')
-def test_post_with_bad_token_goes_to_login(service_cls):
+def test_bad_token_goes_to_login(service_cls):
     service_cls.return_value.verify_email_token.return_value = (False, None, 'Invalid verification token')
-    resp = _client().post('/verify-email', data={'token': 'nope'})
+    resp = _client().get('/verify-email?token=nope')
     assert resp.status_code == 302 and resp.headers['Location'].endswith('/login')
+
+
+def test_second_open_of_link_still_succeeds():
+    """The scanner verifies first; the person's later click must not say 'invalid'."""
+    from email_verification import core
+    with mock.patch('db_utils.execute_query') as q:
+        q.return_value = [{'id': 58, 'email': 'a@b.c', 'email_verified': True,
+                           'email_verification_expires_at': None}]
+        assert core.verify_token('abc123') == (True, 58, None)
+        assert q.call_count == 1  # no UPDATE when already verified
