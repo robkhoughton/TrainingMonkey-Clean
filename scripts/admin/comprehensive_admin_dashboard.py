@@ -1085,7 +1085,7 @@ class ComprehensiveAdminDashboard:
                 last_updated=datetime.now(),
                 metrics={
                     'database_version': version,
-                    'instance_name': 'train-monk-db-v3',
+                    'instance_name': 'train-monk-db-v4',
                     'connectivity_test': 'passed' if test_result else 'failed',
                     'environment': 'cloud_run_production'
                 },

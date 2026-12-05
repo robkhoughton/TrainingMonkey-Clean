@@ -158,7 +158,7 @@ Run migrations autonomously — do not ask the user to use the Cloud SQL Editor 
 2. If live: run the migration directly via Python from `app/` using `db_credentials_loader` + `db_utils.execute_query()`.
 3. If not live: start it via the **PowerShell tool** (not Bash — bat files and `Start-Sleep` don't work in Bash on Windows):
    ```powershell
-   Start-Process -FilePath "$env:USERPROFILE\bin\cloud-sql-proxy.exe" -ArgumentList "dev-ruler-460822-e8:us-central1:train-monk-db-v3","--port","5432" -WindowStyle Hidden; Start-Sleep -Seconds 6
+   Start-Process -FilePath "$env:USERPROFILE\bin\cloud-sql-proxy.exe" -ArgumentList "dev-ruler-460822-e8:us-central1:train-monk-db-v4","--port","5432" -WindowStyle Hidden; Start-Sleep -Seconds 6
    ```
    Then run the migration from the Bash tool as normal.
 4. Always verify with a follow-up query (e.g. `information_schema.columns`) confirming the schema change landed.

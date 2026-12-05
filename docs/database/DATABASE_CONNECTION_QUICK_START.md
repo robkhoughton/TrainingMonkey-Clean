@@ -82,8 +82,8 @@ python -c "import psycopg2, os; conn = psycopg2.connect(os.environ['DATABASE_URL
 
 ## 📋 **Database Details**
 
-- **Instance**: `train-monk-db-v3`
-- **Host**: `35.223.144.85`
+- **Instance**: `train-monk-db-v4`
+- **Host**: `127.0.0.1` via the Cloud SQL Auth Proxy
 - **Database**: `train-d`
 - **User**: `appuser`
 - **Password**: `[Load from .env file - never hardcode]`

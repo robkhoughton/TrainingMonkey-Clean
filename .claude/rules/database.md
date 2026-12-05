@@ -18,7 +18,7 @@ paths: ["app/**/*.py", "scripts/**/*.py"]
 
 ## Database Connection — Cloud SQL Only
 
-**There is no local database.** All environments (local dev, production) connect to Cloud SQL PostgreSQL (`train-monk-db-v3`, project `dev-ruler-460822-e8`, region `us-central1`).
+**There is no local database.** All environments (local dev, production) connect to Cloud SQL PostgreSQL (`train-monk-db-v4`, project `dev-ruler-460822-e8`, region `us-central1`).
 
 ### Production (Cloud Run)
 Connects via Unix socket — no public IP, no authorized networks. Managed automatically by Cloud Run + Cloud SQL connector. DATABASE_URL is stored in Secret Manager (`database-url` secret, version 52+).
